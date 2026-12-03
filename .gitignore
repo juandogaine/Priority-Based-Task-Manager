@@ -1,2 +1,12 @@
-.out/
-.out-test/
+# Derleme çıktıları
+out/
+out-test/
+*.class
+
+# macOS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+*.iml
