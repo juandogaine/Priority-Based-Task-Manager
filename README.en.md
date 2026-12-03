@@ -47,6 +47,8 @@ java -cp out taskmanager.Main --demo
 
 \* Finding a specific element in a heap is O(n); see [Design decisions](#design-decisions).
 
+After each operation a control panel asks whether to continue: `y` (yes) shows the menu again, `n` (no) exits.
+
 ## Project structure
 
 ```

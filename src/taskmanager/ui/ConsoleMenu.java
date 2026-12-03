@@ -41,8 +41,38 @@ public class ConsoleMenu {
                 System.out.println("Error: " + e.getMessage());
             }
             System.out.println();
+            if (running && !askToContinue()) {
+                running = false;
+            }
         }
         System.out.println("Goodbye!");
+    }
+
+    /**
+     * Control panel shown after each operation: asks whether the user wants to
+     * perform another operation. Returns true for "yes" (show the menu again),
+     * false for "no"/"exit" or end of input.
+     */
+    private boolean askToContinue() {
+        System.out.println(LINE);
+        System.out.println("Would you like to perform another operation?");
+        System.out.println("  y) Yes, show the menu");
+        System.out.println("  n) No, exit");
+        while (true) {
+            String answer = prompt("Your choice (y/n)");
+            if (answer == null) {           // EOF
+                return false;
+            }
+            switch (answer.trim().toLowerCase()) {
+                case "y": case "yes":
+                    System.out.println();
+                    return true;
+                case "n": case "no": case "exit": case "0":
+                    return false;
+                default:
+                    System.out.println("  Please enter 'y' or 'n'.");
+            }
+        }
     }
 
     private void printMenu() {

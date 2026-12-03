@@ -47,6 +47,8 @@ java -cp out taskmanager.Main --demo
 
 \* Heap'te belirli bir elemanı bulmak O(n)'dir; bkz. [Tasarım kararları](#tasarım-kararları).
 
+Her işlemden sonra bir kontrol paneli çıkar: `y` (yes) menüyü tekrar açar, `n` (no) programdan çıkar.
+
 ## Proje yapısı
 
 ```
