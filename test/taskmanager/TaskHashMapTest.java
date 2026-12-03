@@ -22,13 +22,13 @@ final class TaskHashMapTest {
             Task t = task(7);
             assertNull(m.put(7, t));
             assertSame(t, m.get(7));
-            assertTrue(m.containsKey(7), "anahtar bulunmalı");
-            assertTrue(!m.containsKey(8), "olmayan anahtar bulunmamalı");
+            assertTrue(m.containsKey(7), "key should be found");
+            assertTrue(!m.containsKey(8), "missing key should not be found");
             assertNull(m.get(8));
             assertEquals(1, m.size());
         });
 
-        test("aynı anahtarla put değeri günceller, size değişmez", () -> {
+        test("put with an existing key updates the value, size unchanged", () -> {
             TaskHashMap m = new TaskHashMap();
             Task a = task(1);
             Task b = task(1);
@@ -38,7 +38,7 @@ final class TaskHashMapTest {
             assertEquals(1, m.size());
         });
 
-        test("remove: var olan ve olmayan anahtar", () -> {
+        test("remove: existing and missing key", () -> {
             TaskHashMap m = new TaskHashMap();
             m.put(1, task(1));
             m.put(2, task(2));
@@ -48,12 +48,12 @@ final class TaskHashMapTest {
             assertEquals(1, m.size());
         });
 
-        test("çakışan anahtarlar zincirde doğru tutulur (kapasite 1)", () -> {
-            TaskHashMap m = new TaskHashMap(1);   // her şey aynı bucket'a düşer (rehash'e kadar)
+        test("colliding keys are kept correctly in a chain (capacity 1)", () -> {
+            TaskHashMap m = new TaskHashMap(1);   // everything lands in the same bucket (until rehash)
             for (int i = 1; i <= 5; i++) {
                 m.put(i, task(i));
             }
-            m.remove(3);                           // zincirin ortasından silme
+            m.remove(3);                           // remove from the middle of the chain
             for (int i = 1; i <= 5; i++) {
                 if (i == 3) {
                     assertNull(m.get(i));
@@ -63,21 +63,21 @@ final class TaskHashMapTest {
             }
         });
 
-        test("rehash: 10.000 eleman sonrası hepsi erişilebilir", () -> {
+        test("rehash: all 10,000 elements remain accessible", () -> {
             TaskHashMap m = new TaskHashMap();
             int n = 10_000;
             for (int i = 1; i <= n; i++) {
                 m.put(i, task(i));
             }
             assertEquals(n, m.size());
-            assertTrue(m.capacity() >= n / 0.75, "kapasite yük faktörüne göre büyümeli");
+            assertTrue(m.capacity() >= n / 0.75, "capacity should grow according to the load factor");
             for (int i = 1; i <= n; i++) {
                 assertEquals(i, m.get(i).getId());
             }
-            assertTrue(m.longestChain() <= 8, "dağılım iyi olmalı, en uzun zincir: " + m.longestChain());
+            assertTrue(m.longestChain() <= 8, "distribution should be good, longest chain: " + m.longestChain());
         });
 
-        test("values() tüm değerleri döndürür", () -> {
+        test("values() returns all values", () -> {
             TaskHashMap m = new TaskHashMap();
             for (int i = 1; i <= 20; i++) {
                 m.put(i, task(i));
@@ -89,7 +89,7 @@ final class TaskHashMapTest {
                 seen[t.getId()] = true;
             }
             for (int i = 1; i <= 20; i++) {
-                assertTrue(seen[i], "değer eksik: " + i);
+                assertTrue(seen[i], "missing value: " + i);
             }
         });
     }

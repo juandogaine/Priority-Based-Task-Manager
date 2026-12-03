@@ -6,30 +6,30 @@ import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
 /**
- * Dizi tabanlı, generic Binary Max Heap.
+ * Array-based, generic Binary Max Heap.
  *
  * <pre>
- * Dizi temsili (0-indeksli):
+ * Array representation (0-indexed):
  *   parent(i) = (i - 1) / 2
  *   left(i)   = 2i + 1
  *   right(i)  = 2i + 2
  *
- * Heap özelliği: her düğüm, çocuklarından "büyük veya eşit"tir
- * (büyüklük, verilen Comparator'a göre tanımlanır).
+ * Heap property: every node is "greater than or equal to" its children
+ * (greatness is defined by the given Comparator).
  * </pre>
  *
- * Zaman karmaşıklıkları:
+ * Time complexities:
  * <ul>
- *   <li>insert      : O(log n)  (amortize; dizi büyütme O(n) ama nadiren)</li>
+ *   <li>insert      : O(log n)  (amortized; growing the array is O(n) but rare)</li>
  *   <li>extractMax  : O(log n)</li>
  *   <li>peek        : O(1)</li>
- *   <li>heapify     : O(n)      (Floyd'un aşağıdan-yukarı algoritması)</li>
- *   <li>indexOf     : O(n)      (heap arama için düzenli değildir)</li>
+ *   <li>heapify     : O(n)      (Floyd's bottom-up algorithm)</li>
+ *   <li>indexOf     : O(n)      (a heap is not ordered for searching)</li>
  *   <li>removeAt    : O(log n)</li>
  *   <li>heapSort    : O(n log n)</li>
  * </ul>
  *
- * @param <T> saklanan eleman tipi
+ * @param <T> element type
  */
 public class MaxHeap<T> {
     private static final int DEFAULT_CAPACITY = 16;
@@ -44,7 +44,7 @@ public class MaxHeap<T> {
 
     public MaxHeap(Comparator<? super T> comparator, int initialCapacity) {
         if (comparator == null) {
-            throw new IllegalArgumentException("Comparator null olamaz");
+            throw new IllegalArgumentException("Comparator cannot be null");
         }
         this.comparator = comparator;
         this.data = new Object[Math.max(1, initialCapacity)];
@@ -52,15 +52,15 @@ public class MaxHeap<T> {
     }
 
     // ------------------------------------------------------------------
-    // Temel operasyonlar
+    // Core operations
     // ------------------------------------------------------------------
 
     /**
-     * Elemanı dizinin sonuna ekler ve yukarı doğru kaydırır (sift-up). O(log n)
+     * Appends the element to the end of the array and moves it up (sift-up). O(log n)
      */
     public void insert(T item) {
         if (item == null) {
-            throw new IllegalArgumentException("Heap'e null eklenemez");
+            throw new IllegalArgumentException("Cannot insert null into the heap");
         }
         if (size == data.length) {
             grow();
@@ -70,26 +70,26 @@ public class MaxHeap<T> {
         siftUp(size - 1);
     }
 
-    /** En büyük elemanı (kök) silmeden döndürür. O(1) */
+    /** Returns the largest element (the root) without removing it. O(1) */
     public T peek() {
         if (isEmpty()) {
-            throw new NoSuchElementException("Heap boş");
+            throw new NoSuchElementException("Heap is empty");
         }
         return elementAt(0);
     }
 
     /**
-     * En büyük elemanı (kök) çıkarır: son eleman köke taşınır ve
-     * aşağı doğru kaydırılır (sift-down). O(log n)
+     * Removes the largest element (the root): the last element is moved to the
+     * root and sifted down. O(log n)
      */
     public T extractMax() {
         if (isEmpty()) {
-            throw new NoSuchElementException("Heap boş");
+            throw new NoSuchElementException("Heap is empty");
         }
         T max = elementAt(0);
         size--;
         data[0] = data[size];
-        data[size] = null; // referansı bırak (garbage collection için)
+        data[size] = null; // release the reference (for garbage collection)
         if (size > 0) {
             siftDown(0);
         }
@@ -97,15 +97,15 @@ public class MaxHeap<T> {
     }
 
     /**
-     * Verilen diziden O(n) sürede yeni bir heap kurar (Floyd'un heapify algoritması).
-     * Yaprak olmayan son düğümden köke kadar her düğüme sift-down uygulanır.
-     * Orijinal dizi değiştirilmez.
+     * Builds a new heap from the given array in O(n) time (Floyd's heapify algorithm).
+     * Sift-down is applied to every node from the last non-leaf node up to the root.
+     * The original array is not modified.
      */
     public static <T> MaxHeap<T> heapify(T[] items, Comparator<? super T> comparator) {
         MaxHeap<T> heap = new MaxHeap<>(comparator, items.length);
         for (int i = 0; i < items.length; i++) {
             if (items[i] == null) {
-                throw new IllegalArgumentException("Heap'e null eklenemez (index " + i + ")");
+                throw new IllegalArgumentException("Cannot insert null into the heap (index " + i + ")");
             }
             heap.data[i] = items[i];
         }
@@ -115,8 +115,8 @@ public class MaxHeap<T> {
     }
 
     /**
-     * Heap Sort: diziyi heapify eder (O(n)), sonra n kez extractMax yapar (O(n log n)).
-     * Sonuç: comparator'a göre <b>en büyükten en küçüğe</b> sıralı dizi.
+     * Heap Sort: heapifies the array (O(n)), then calls extractMax n times (O(n log n)).
+     * Result: array sorted <b>from greatest to smallest</b> according to the comparator.
      */
     public static <T> void heapSort(T[] array, Comparator<? super T> comparator) {
         MaxHeap<T> heap = heapify(array, comparator);
@@ -126,10 +126,10 @@ public class MaxHeap<T> {
     }
 
     // ------------------------------------------------------------------
-    // Silme / güncelleme desteği (Priority Queue için)
+    // Removal / update support (for the Priority Queue)
     // ------------------------------------------------------------------
 
-    /** Koşulu sağlayan ilk elemanın dizideki indeksini döndürür, yoksa -1. O(n) */
+    /** Returns the array index of the first element matching the condition, or -1. O(n) */
     public int indexOf(Predicate<? super T> condition) {
         for (int i = 0; i < size; i++) {
             if (condition.test(elementAt(i))) {
@@ -140,14 +140,14 @@ public class MaxHeap<T> {
     }
 
     /**
-     * Rastgele bir indeksteki elemanı siler. Son eleman boşluğa taşınır;
-     * bu eleman ebeveyninden büyükse yukarı, değilse aşağı kaydırılır. O(log n)
+     * Removes the element at an arbitrary index. The last element fills the gap;
+     * it is sifted up if it is greater than its parent, otherwise sifted down. O(log n)
      */
     public T removeAt(int index) {
         checkIndex(index);
         T removed = elementAt(index);
         size--;
-        if (index == size) {          // silinen zaten son elemandı
+        if (index == size) {          // the removed element was already the last one
             data[size] = null;
             return removed;
         }
@@ -162,7 +162,7 @@ public class MaxHeap<T> {
     }
 
     // ------------------------------------------------------------------
-    // Yardımcı / sorgu metotları
+    // Helper / query methods
     // ------------------------------------------------------------------
 
     public int size() {
@@ -173,18 +173,18 @@ public class MaxHeap<T> {
         return size == 0;
     }
 
-    /** Dahili dizinin kapasitesi (test ve gösterim amaçlı). */
+    /** Capacity of the internal array (for tests and demonstration). */
     public int capacity() {
         return data.length;
     }
 
-    /** Dizideki i. eleman (heap sırasında, sıralı değil). */
+    /** The i-th element of the array (in heap order, not sorted). */
     public T get(int index) {
         checkIndex(index);
         return elementAt(index);
     }
 
-    /** Heap'in dizi temsilinin kopyası (heap sırasında). O(n) */
+    /** Copy of the heap's array representation (in heap order). O(n) */
     public T[] toArray(IntFunction<T[]> generator) {
         T[] result = generator.apply(size);
         for (int i = 0; i < size; i++) {
@@ -193,7 +193,7 @@ public class MaxHeap<T> {
         return result;
     }
 
-    /** Heap özelliğinin tüm düğümlerde sağlandığını doğrular (test amaçlı). O(n) */
+    /** Verifies that the heap property holds at every node (for tests). O(n) */
     public boolean isValidHeap() {
         for (int i = 1; i < size; i++) {
             if (greater(i, parent(i))) {
@@ -204,17 +204,17 @@ public class MaxHeap<T> {
     }
 
     // ------------------------------------------------------------------
-    // Dahili algoritmalar
+    // Internal algorithms
     // ------------------------------------------------------------------
 
-    /** Son iç düğümden (parent(size-1)) köke kadar sift-down. */
+    /** Sift-down from the last internal node (parent(size-1)) up to the root. */
     private void buildHeap() {
         for (int i = parent(size - 1); i >= 0; i--) {
             siftDown(i);
         }
     }
 
-    /** Eleman ebeveyninden büyük olduğu sürece yer değiştirerek yukarı çıkar. */
+    /** Moves the element up while it is greater than its parent. */
     private void siftUp(int i) {
         while (i > 0) {
             int p = parent(i);
@@ -226,7 +226,7 @@ public class MaxHeap<T> {
         }
     }
 
-    /** Eleman, çocuklarından büyüğünden küçük olduğu sürece aşağı iner. */
+    /** Moves the element down while it is smaller than its larger child. */
     private void siftDown(int i) {
         while (true) {
             int l = left(i);
@@ -246,7 +246,7 @@ public class MaxHeap<T> {
         }
     }
 
-    /** Kapasiteyi ikiye katlar (dinamik dizi mantığı). O(n), amortize O(1). */
+    /** Doubles the capacity (dynamic array). O(n), amortized O(1). */
     private void grow() {
         Object[] bigger = new Object[data.length * 2];
         for (int i = 0; i < size; i++) {

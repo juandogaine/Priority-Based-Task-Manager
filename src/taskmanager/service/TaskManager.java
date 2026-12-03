@@ -11,17 +11,17 @@ import taskmanager.model.Task;
 import taskmanager.model.TaskComparators;
 
 /**
- * Uygulamanın iş mantığı. Üç veri yapısını birlikte, tutarlı biçimde yönetir:
+ * Application business logic. Manages three data structures together, consistently:
  *
  * <pre>
- *   TaskHashMap activeTasks  : ID ile O(1) erişim       (aktif görevler)
- *   PriorityQueue queue      : en öncelikli göreve O(1)  (aktif görevler, heap)
- *   CompletedTaskList history: tamamlanan görevler       (linked list)
+ *   TaskHashMap activeTasks  : O(1) access by ID          (active tasks)
+ *   PriorityQueue queue      : O(1) access to top priority (active tasks, heap)
+ *   CompletedTaskList history: completed tasks             (linked list)
  * </pre>
  *
- * Değişmez (invariant): Aktif her görev hem {@code activeTasks}'ta hem {@code queue}'da
- * bulunur; tamamlanan görev ise yalnızca {@code history}'dedir.
- * UI katmanından bağımsızdır; hatalı girişlerde {@link IllegalArgumentException} fırlatır.
+ * Invariant: every active task is in both {@code activeTasks} and {@code queue};
+ * a completed task is only in {@code history}.
+ * Independent of the UI layer; throws {@link IllegalArgumentException} on invalid input.
  */
 public class TaskManager {
     private final TaskHashMap activeTasks = new TaskHashMap();
@@ -29,7 +29,7 @@ public class TaskManager {
     private final CompletedTaskList history = new CompletedTaskList();
     private int nextId = 1;
 
-    /** Yeni görev oluşturur. O(log n) — hash put O(1) + heap insert O(log n). */
+    /** Creates a new task. O(log n) — hash put O(1) + heap insert O(log n). */
     public Task createTask(String title, String description, Priority priority, LocalDate deadline) {
         Task task = new Task(nextId, title, description, priority, deadline);
         nextId++;
@@ -39,23 +39,23 @@ public class TaskManager {
     }
 
     /**
-     * ID ile arama. Önce aktif görevlerde (hash map, O(1)), bulunamazsa
-     * geçmişte (linked list, O(n)) arar. Hiçbirinde yoksa null.
+     * Search by ID. Looks in active tasks first (hash map, O(1)); if not found,
+     * searches the history (linked list, O(n)). Returns null if found in neither.
      */
     public Task findTask(int id) {
         Task task = activeTasks.get(id);
         return task != null ? task : history.findById(id);
     }
 
-    /** En yüksek öncelikli aktif görev (silmeden). O(1). Görev yoksa null. */
+    /** Highest-priority active task (without removing it). O(1). Null if there are no tasks. */
     public Task peekHighestPriority() {
         return queue.peek();
     }
 
     /**
-     * Görevi günceller. {@code null} geçilen alanlar değiştirilmez.
-     * Öncelik veya son tarih değişirse görev heap'ten çıkarılıp yeniden eklenir
-     * ki heap özelliği bozulmasın. O(n) (heap'te arama), aksi halde O(1).
+     * Updates a task. Fields passed as {@code null} are left unchanged.
+     * If the priority or deadline changes, the task is removed from the heap and
+     * re-inserted so the heap property is preserved. O(n) (heap search), otherwise O(1).
      */
     public Task updateTask(int id, String title, String description, Priority priority, LocalDate deadline) {
         Task task = requireActive(id);
@@ -63,8 +63,8 @@ public class TaskManager {
         boolean orderChanges = (priority != null && priority != task.getPriority())
                 || (deadline != null && !deadline.equals(task.getDeadline()));
 
-        // Heap içindeki elemanı yerinde değiştirmek heap özelliğini bozar;
-        // bu yüzden önce çıkar, değiştir, sonra tekrar ekle.
+        // Modifying an element in place inside the heap would break the heap property;
+        // so remove it first, change it, then insert it again.
         if (orderChanges) {
             queue.remove(id);
         }
@@ -90,8 +90,8 @@ public class TaskManager {
     }
 
     /**
-     * Görevi siler. Aktifse hash map + heap'ten, tamamlanmışsa geçmişten silinir.
-     * Bulunamazsa {@link IllegalArgumentException}.
+     * Deletes a task. Active tasks are removed from the hash map + heap; completed ones
+     * from the history. Throws {@link IllegalArgumentException} if not found.
      */
     public Task deleteTask(int id) {
         Task task = activeTasks.remove(id);
@@ -101,12 +101,12 @@ public class TaskManager {
         }
         task = history.removeById(id);
         if (task == null) {
-            throw new IllegalArgumentException("Görev bulunamadı: #" + id);
+            throw new IllegalArgumentException("Task not found: #" + id);
         }
         return task;
     }
 
-    /** Görevi tamamlandı olarak işaretler ve geçmişin başına taşır. */
+    /** Marks a task as completed and moves it to the front of the history. */
     public Task completeTask(int id) {
         Task task = requireActive(id);
         activeTasks.remove(id);
@@ -116,7 +116,7 @@ public class TaskManager {
         return task;
     }
 
-    /** En yüksek öncelikli görevi tamamlar (kuyruktan dequeue). Görev yoksa null. O(log n) */
+    /** Completes the highest-priority task (dequeue). Null if there are no tasks. O(log n) */
     public Task completeHighestPriority() {
         Task task = queue.dequeue();
         if (task == null) {
@@ -128,24 +128,24 @@ public class TaskManager {
         return task;
     }
 
-    /** Aktif görevler, oluşturulma (ID) sırasına göre. */
+    /** Active tasks in creation (ID) order. */
     public Task[] listTasks() {
         Task[] tasks = activeTasks.values();
         MaxHeap.heapSort(tasks, TaskComparators.BY_ID);
         return tasks;
     }
 
-    /** Aktif görevler: önce öncelik, sonra son tarih. O(n log n) */
+    /** Active tasks: priority first, then deadline. O(n log n) */
     public Task[] getTasksSortedByPriority() {
         return queue.toSortedArray();
     }
 
-    /** Aktif görevler: önce son tarih, sonra öncelik. O(n log n) */
+    /** Active tasks: deadline first, then priority. O(n log n) */
     public Task[] getTasksSortedByDeadline() {
         return queue.toSortedArray(TaskComparators.BY_DEADLINE_THEN_PRIORITY);
     }
 
-    /** Tamamlanan görevler, en yeniden en eskiye. */
+    /** Completed tasks, newest to oldest. */
     public Task[] getCompletedHistory() {
         return history.toArray();
     }
@@ -162,9 +162,9 @@ public class TaskManager {
         Task task = activeTasks.get(id);
         if (task == null) {
             if (history.findById(id) != null) {
-                throw new IllegalArgumentException("Görev #" + id + " zaten tamamlanmış");
+                throw new IllegalArgumentException("Task #" + id + " is already completed");
             }
-            throw new IllegalArgumentException("Aktif görev bulunamadı: #" + id);
+            throw new IllegalArgumentException("Active task not found: #" + id);
         }
         return task;
     }

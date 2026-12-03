@@ -25,15 +25,15 @@ final class CompletedTaskListTest {
     static void run() {
         suite("CompletedTaskList");
 
-        test("boş liste", () -> {
+        test("empty list", () -> {
             CompletedTaskList l = new CompletedTaskList();
-            assertTrue(l.isEmpty(), "boş olmalı");
+            assertTrue(l.isEmpty(), "should be empty");
             assertNull(l.getFirst());
             assertNull(l.getLast());
             assertNull(l.removeById(1));
         });
 
-        test("addFirst en yeniyi başa koyar", () -> {
+        test("addFirst puts the newest at the front", () -> {
             CompletedTaskList l = new CompletedTaskList();
             l.addFirst(task(1));
             l.addFirst(task(2));
@@ -42,7 +42,7 @@ final class CompletedTaskListTest {
             assertEquals(1, l.getLast().getId());
         });
 
-        test("addLast sona ekler", () -> {
+        test("addLast appends to the end", () -> {
             CompletedTaskList l = new CompletedTaskList();
             l.addLast(task(2));
             l.addFirst(task(1));
@@ -50,27 +50,27 @@ final class CompletedTaskListTest {
             assertOrder(l, 1, 2, 3);
         });
 
-        test("removeById: baş, orta, son ve tail güncellenmesi", () -> {
+        test("removeById: front, middle, end and tail update", () -> {
             CompletedTaskList l = new CompletedTaskList();
             for (int i = 1; i <= 5; i++) {
                 l.addLast(task(i));
             }
-            assertEquals(1, l.removeById(1).getId());   // baş
+            assertEquals(1, l.removeById(1).getId());   // front
             assertOrder(l, 2, 3, 4, 5);
-            assertEquals(3, l.removeById(3).getId());   // orta
+            assertEquals(3, l.removeById(3).getId());   // middle
             assertOrder(l, 2, 4, 5);
-            assertEquals(5, l.removeById(5).getId());   // son
+            assertEquals(5, l.removeById(5).getId());   // end
             assertOrder(l, 2, 4);
             assertEquals(4, l.getLast().getId());
-            l.addLast(task(6));                          // tail doğruysa sona eklenir
+            l.addLast(task(6));                          // appended correctly only if tail is right
             assertOrder(l, 2, 4, 6);
         });
 
-        test("tek elemanı silince head ve tail null olur", () -> {
+        test("removing the only element makes head and tail null", () -> {
             CompletedTaskList l = new CompletedTaskList();
             l.addFirst(task(1));
             l.removeById(1);
-            assertTrue(l.isEmpty(), "boş olmalı");
+            assertTrue(l.isEmpty(), "should be empty");
             assertNull(l.getFirst());
             assertNull(l.getLast());
             l.addLast(task(2));

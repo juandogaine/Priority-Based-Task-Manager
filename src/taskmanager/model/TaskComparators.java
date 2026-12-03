@@ -3,30 +3,30 @@ package taskmanager.model;
 import java.util.Comparator;
 
 /**
- * Heap'te kullanılan karşılaştırıcılar.
+ * Comparators used by the heap.
  * <p>
- * Kural: {@code compare(a, b) > 0} ise <b>a, b'den önce gelmelidir</b>
- * (yani max-heap'te köke daha yakındır).
+ * Convention: {@code compare(a, b) > 0} means <b>a should come before b</b>
+ * (i.e. a is closer to the root of the max-heap).
  */
 public final class TaskComparators {
 
     private TaskComparators() {
     }
 
-    /** Önce yüksek öncelik, eşitse erken son tarih, eşitse küçük ID (önce oluşturulan). */
+    /** Higher priority first; if equal, earlier deadline; if equal, smaller ID (created first). */
     public static final Comparator<Task> BY_PRIORITY_THEN_DEADLINE = (a, b) -> {
         int c = Integer.compare(a.getPriority().getLevel(), b.getPriority().getLevel());
         if (c != 0) {
             return c;
         }
-        c = b.getDeadline().compareTo(a.getDeadline()); // erken tarih = daha büyük
+        c = b.getDeadline().compareTo(a.getDeadline()); // earlier date = greater
         if (c != 0) {
             return c;
         }
-        return Integer.compare(b.getId(), a.getId());   // küçük ID = daha büyük
+        return Integer.compare(b.getId(), a.getId());   // smaller ID = greater
     };
 
-    /** Önce erken son tarih, eşitse yüksek öncelik, eşitse küçük ID. */
+    /** Earlier deadline first; if equal, higher priority; if equal, smaller ID. */
     public static final Comparator<Task> BY_DEADLINE_THEN_PRIORITY = (a, b) -> {
         int c = b.getDeadline().compareTo(a.getDeadline());
         if (c != 0) {
@@ -39,6 +39,6 @@ public final class TaskComparators {
         return Integer.compare(b.getId(), a.getId());
     };
 
-    /** Küçük ID önce (oluşturulma sırası). */
+    /** Smaller ID first (creation order). */
     public static final Comparator<Task> BY_ID = (a, b) -> Integer.compare(b.getId(), a.getId());
 }

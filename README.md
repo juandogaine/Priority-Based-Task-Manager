@@ -1,5 +1,7 @@
 # Priority-Based Task Manager
 
+🇹🇷 Türkçe | 🇬🇧 [English](README.en.md)
+
 Data Structures dersi için geliştirilmiş, konsol tabanlı bir görev yöneticisi.
 Görevler öncelik (Low / Medium / High / Critical) ve son teslim tarihine göre yönetilir.
 Projenin amacı **Binary Max Heap, Priority Queue, Hash Map ve Linked List** yapılarını
@@ -211,15 +213,17 @@ böylece geçmiş doğal olarak **en yeniden en eskiye** sıralı olur.
 
 ## Örnek çıktı
 
+Program arayüzü İngilizcedir. `./build.sh demo` → menüde `10`:
+
 ```
-Öncelik + son tarihe göre — 7 görev
-ID    Öncelik   Son Tarih   Durum           Başlık
+By priority + deadline — 7 tasks
+ID    Priority  Deadline    Status          Title
 ------------------------------------------------------------------------
-2     Critical  04.12.2026  1 gün kaldı     Sunucu çöktü - acil düzelt
-6     Critical  06.12.2026  3 gün kaldı     Vize çalışması
-4     High      05.12.2026  2 gün kaldı     Algoritma ödevi
-1     High      08.12.2026  5 gün kaldı     Veri Yapıları proje raporu
-5     Medium    04.12.2026  1 gün kaldı     Market alışverişi
-7     Low       07.12.2026  4 gün kaldı     Odayı topla
-3     Low       13.12.2026  10 gün kaldı    Kitap iade et
+2     Critical  2026-12-04  1 day left      Server is down - fix ASAP
+6     Critical  2026-12-06  3 days left     Study for midterm
+4     High      2026-12-05  2 days left     Algorithms homework
+1     High      2026-12-08  5 days left     Data Structures project report
+5     Medium    2026-12-04  1 day left      Grocery shopping
+7     Low       2026-12-07  4 days left     Clean the room
+3     Low       2026-12-13  10 days left    Return library book
 ```

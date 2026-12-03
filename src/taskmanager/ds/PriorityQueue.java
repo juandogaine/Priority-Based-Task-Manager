@@ -6,27 +6,26 @@ import taskmanager.model.Task;
 import taskmanager.model.TaskComparators;
 
 /**
- * Görevler için Priority Queue (öncelik kuyruğu) soyut veri tipi.
+ * Priority Queue abstract data type for tasks.
  * <p>
- * Priority Queue bir <b>ADT</b>'dir (ne yapılacağını tanımlar: enqueue, dequeue, peek);
- * Max Heap ise onun <b>implementasyonudur</b> (nasıl yapılacağını tanımlar).
- * Bu sınıf, işi içerdeki {@link MaxHeap}'e devreder; ileride heap yerine
- * başka bir yapı (ör. sıralı liste) kullanılmak istenirse yalnızca bu sınıf değişir.
+ * A Priority Queue is an <b>ADT</b> (it defines <i>what</i> is done: enqueue, dequeue, peek);
+ * a Max Heap is its <b>implementation</b> (it defines <i>how</i> it is done).
+ * This class delegates the work to an internal {@link MaxHeap}; if a different
+ * structure (e.g. a sorted list) were used instead of a heap, only this class would change.
  *
  * <pre>
  * enqueue          O(log n)
  * dequeue          O(log n)
  * peek             O(1)
- * remove(id)       O(n)  (heap'te arama O(n) + silme O(log n))
- * update(task)     O(n)
- * toSortedArray    O(n log n)  (kopya üzerinde heap sort, kuyruk bozulmaz)
+ * remove(id)       O(n)  (heap search O(n) + removal O(log n))
+ * toSortedArray    O(n log n)  (heap sort on a copy, the queue is not modified)
  * </pre>
  */
 public class PriorityQueue {
     private final MaxHeap<Task> heap;
     private final Comparator<Task> comparator;
 
-    /** Varsayılan sıralama: öncelik > son tarih > ID. */
+    /** Default ordering: priority > deadline > ID. */
     public PriorityQueue() {
         this(TaskComparators.BY_PRIORITY_THEN_DEADLINE);
     }
@@ -40,17 +39,17 @@ public class PriorityQueue {
         heap.insert(task);
     }
 
-    /** En yüksek öncelikli görevi kuyruktan çıkarır. Kuyruk boşsa null. */
+    /** Removes and returns the highest-priority task, or null if the queue is empty. */
     public Task dequeue() {
         return heap.isEmpty() ? null : heap.extractMax();
     }
 
-    /** En yüksek öncelikli görevi çıkarmadan döndürür. Kuyruk boşsa null. */
+    /** Returns the highest-priority task without removing it, or null if the queue is empty. */
     public Task peek() {
         return heap.isEmpty() ? null : heap.peek();
     }
 
-    /** Verilen ID'ye sahip görevi kuyruktan çıkarır. Bulunamazsa null. */
+    /** Removes the task with the given ID from the queue. Returns null if not found. */
     public Task remove(int taskId) {
         int index = heap.indexOf(t -> t.getId() == taskId);
         return index < 0 ? null : heap.removeAt(index);
@@ -68,12 +67,12 @@ public class PriorityQueue {
         return heap.isEmpty();
     }
 
-    /** Kuyruğun varsayılan sıralamaya göre sıralı kopyası. */
+    /** A copy of the queue sorted by the default ordering. */
     public Task[] toSortedArray() {
         return toSortedArray(comparator);
     }
 
-    /** Kuyruğun başka bir ölçüte göre sıralı kopyası (ör. son tarihe göre). */
+    /** A copy of the queue sorted by another criterion (e.g. by deadline). */
     public Task[] toSortedArray(Comparator<Task> order) {
         Task[] copy = heap.toArray(Task[]::new);
         MaxHeap.heapSort(copy, order);

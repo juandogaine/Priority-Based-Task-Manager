@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kullanım: ./build.sh [build|run|demo|test|clean]
+# Usage: ./build.sh [build|run|demo|test|clean]
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -19,5 +19,5 @@ case "${1:-run}" in
         java -cp out:out-test taskmanager.TestRunner
         ;;
     clean) rm -rf out out-test ;;
-    *) echo "Kullanım: $0 [build|run|demo|test|clean]"; exit 1 ;;
+    *) echo "Usage: $0 [build|run|demo|test|clean]"; exit 1 ;;
 esac

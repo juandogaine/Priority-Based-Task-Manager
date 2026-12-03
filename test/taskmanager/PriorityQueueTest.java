@@ -19,13 +19,13 @@ final class PriorityQueueTest {
     static void run() {
         suite("PriorityQueue");
 
-        test("boş kuyruk: peek/dequeue null döner", () -> {
+        test("empty queue: peek/dequeue return null", () -> {
             PriorityQueue q = new PriorityQueue();
             assertNull(q.peek());
             assertNull(q.dequeue());
         });
 
-        test("önce öncelik, eşitse erken tarih, eşitse küçük ID", () -> {
+        test("priority first, then earlier deadline, then smaller ID", () -> {
             PriorityQueue q = new PriorityQueue();
             q.enqueue(task(1, Priority.HIGH, D.plusDays(5)));
             q.enqueue(task(2, Priority.CRITICAL, D.plusDays(9)));
@@ -38,17 +38,17 @@ final class PriorityQueueTest {
             }
         });
 
-        test("remove(id) ve contains", () -> {
+        test("remove(id) and contains", () -> {
             PriorityQueue q = new PriorityQueue();
             q.enqueue(task(1, Priority.CRITICAL, D));
             q.enqueue(task(2, Priority.MEDIUM, D));
             assertEquals(1, q.remove(1).getId());
-            assertTrue(!q.contains(1), "silinen görev kuyrukta olmamalı");
+            assertTrue(!q.contains(1), "removed task must not be in the queue");
             assertEquals(2, q.peek().getId());
             assertNull(q.remove(99));
         });
 
-        test("toSortedArray kuyruğu bozmaz, farklı ölçüt destekler", () -> {
+        test("toSortedArray does not modify the queue and supports other orderings", () -> {
             PriorityQueue q = new PriorityQueue();
             q.enqueue(task(1, Priority.CRITICAL, D.plusDays(7)));
             q.enqueue(task(2, Priority.LOW, D.plusDays(1)));

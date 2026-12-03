@@ -3,8 +3,8 @@ package taskmanager;
 import java.util.Objects;
 
 /**
- * Harici kütüphane (JUnit) gerektirmeyen minimal test çatısı.
- * Çalıştırma: java -cp out:out-test taskmanager.TestRunner
+ * Minimal test framework that needs no external library (JUnit).
+ * Run with: java -cp out:out-test taskmanager.TestRunner
  */
 public final class TestRunner {
     private static int passed = 0;
@@ -23,7 +23,7 @@ public final class TestRunner {
         TaskManagerTest.run();
 
         System.out.println();
-        System.out.printf("Sonuç: %d başarılı, %d başarısız%n", passed, failed);
+        System.out.printf("Result: %d passed, %d failed%n", passed, failed);
         System.exit(failed == 0 ? 0 : 1);
     }
 
@@ -47,7 +47,7 @@ public final class TestRunner {
 
     public static void assertEquals(Object expected, Object actual) {
         if (!Objects.equals(expected, actual)) {
-            throw new AssertionError("beklenen <" + expected + "> ama gelen <" + actual + ">");
+            throw new AssertionError("expected <" + expected + "> but was <" + actual + ">");
         }
     }
 
@@ -59,13 +59,13 @@ public final class TestRunner {
 
     public static void assertNull(Object value) {
         if (value != null) {
-            throw new AssertionError("null beklendi ama gelen <" + value + ">");
+            throw new AssertionError("expected null but was <" + value + ">");
         }
     }
 
     public static void assertSame(Object expected, Object actual) {
         if (expected != actual) {
-            throw new AssertionError("aynı nesne beklendi: <" + expected + "> vs <" + actual + ">");
+            throw new AssertionError("expected the same object: <" + expected + "> vs <" + actual + ">");
         }
     }
 
@@ -76,8 +76,8 @@ public final class TestRunner {
             if (type.isInstance(t)) {
                 return;
             }
-            throw new AssertionError(type.getSimpleName() + " beklendi ama " + t + " fırlatıldı");
+            throw new AssertionError("expected " + type.getSimpleName() + " but " + t + " was thrown");
         }
-        throw new AssertionError(type.getSimpleName() + " beklendi ama hiçbir şey fırlatılmadı");
+        throw new AssertionError("expected " + type.getSimpleName() + " but nothing was thrown");
     }
 }

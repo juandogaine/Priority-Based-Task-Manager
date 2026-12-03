@@ -1,8 +1,8 @@
 package taskmanager.model;
 
 /**
- * Görev öncelik seviyeleri. {@code level} değeri büyüdükçe öncelik artar;
- * heap karşılaştırmaları bu sayısal değer üzerinden yapılır.
+ * Task priority levels. A higher {@code level} means a higher priority;
+ * heap comparisons are based on this numeric value.
  */
 public enum Priority {
     LOW(1, "Low"),
@@ -26,36 +26,35 @@ public enum Priority {
         return label;
     }
 
-    /** 1-4 arası sayıdan Priority üretir. */
+    /** Creates a Priority from a number between 1 and 4. */
     public static Priority fromLevel(int level) {
         for (Priority p : values()) {
             if (p.level == level) {
                 return p;
             }
         }
-        throw new IllegalArgumentException("Geçersiz öncelik seviyesi: " + level + " (1-4 olmalı)");
+        throw new IllegalArgumentException("Invalid priority level: " + level + " (must be 1-4)");
     }
 
     /**
-     * Kullanıcı girdisinden Priority üretir. Kabul edilen biçimler:
-     * "1".."4", "low/medium/high/critical" veya Türkçe "düşük/orta/yüksek/kritik".
+     * Parses user input into a Priority. Accepted formats:
+     * "1".."4" or "low/medium/high/critical" (case-insensitive).
      */
     public static Priority parse(String input) {
         if (input == null || input.isBlank()) {
-            throw new IllegalArgumentException("Öncelik boş olamaz");
+            throw new IllegalArgumentException("Priority cannot be empty");
         }
-        String s = input.trim().toLowerCase();
-        switch (s) {
-            case "1": case "low": case "düşük": case "dusuk":
+        switch (input.trim().toLowerCase()) {
+            case "1": case "low":
                 return LOW;
-            case "2": case "medium": case "orta":
+            case "2": case "medium":
                 return MEDIUM;
-            case "3": case "high": case "yüksek": case "yuksek":
+            case "3": case "high":
                 return HIGH;
-            case "4": case "critical": case "kritik":
+            case "4": case "critical":
                 return CRITICAL;
             default:
-                throw new IllegalArgumentException("Geçersiz öncelik: " + input);
+                throw new IllegalArgumentException("Invalid priority: " + input);
         }
     }
 

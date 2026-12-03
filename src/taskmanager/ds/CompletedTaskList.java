@@ -3,18 +3,18 @@ package taskmanager.ds;
 import taskmanager.model.Task;
 
 /**
- * Tamamlanan görevlerin geçmişini tutan <b>singly linked list</b>.
+ * <b>Singly linked list</b> holding the history of completed tasks.
  * <p>
- * Yeni tamamlanan görev listenin başına eklenir; böylece geçmiş
- * "en yeniden en eskiye" sıralı tutulur ve ekleme O(1) olur.
- * {@code tail} referansı sayesinde sona ekleme de O(1)'dir.
+ * A newly completed task is added to the front of the list, so the history
+ * is kept in "newest to oldest" order and insertion is O(1).
+ * Thanks to the {@code tail} reference, appending to the end is also O(1).
  *
  * <pre>
  * head -> [#7] -> [#3] -> [#5] -> null
  *                          ^ tail
  *
  * addFirst / addLast   O(1)
- * getFirst             O(1)
+ * getFirst / getLast   O(1)
  * findById             O(n)
  * removeById           O(n)
  * toArray              O(n)
@@ -36,7 +36,7 @@ public class CompletedTaskList {
     private Node tail;
     private int size;
 
-    /** Başa ekler (en yeni tamamlanan görev). O(1) */
+    /** Adds to the front (the most recently completed task). O(1) */
     public void addFirst(Task task) {
         requireNonNull(task);
         head = new Node(task, head);
@@ -46,7 +46,7 @@ public class CompletedTaskList {
         size++;
     }
 
-    /** Sona ekler. O(1) */
+    /** Adds to the end. O(1) */
     public void addLast(Task task) {
         requireNonNull(task);
         Node node = new Node(task, null);
@@ -59,7 +59,7 @@ public class CompletedTaskList {
         size++;
     }
 
-    /** En son eklenen (baştaki) görev; liste boşsa null. */
+    /** The most recently added (first) task, or null if the list is empty. */
     public Task getFirst() {
         return head == null ? null : head.task;
     }
@@ -68,7 +68,7 @@ public class CompletedTaskList {
         return tail == null ? null : tail.task;
     }
 
-    /** Doğrusal arama. O(n) */
+    /** Linear search. O(n) */
     public Task findById(int id) {
         for (Node n = head; n != null; n = n.next) {
             if (n.task.getId() == id) {
@@ -78,18 +78,18 @@ public class CompletedTaskList {
         return null;
     }
 
-    /** ID'ye göre siler ve silinen görevi döndürür; yoksa null. O(n) */
+    /** Removes by ID and returns the removed task, or null if absent. O(n) */
     public Task removeById(int id) {
         Node prev = null;
         for (Node n = head; n != null; prev = n, n = n.next) {
             if (n.task.getId() == id) {
                 if (prev == null) {
-                    head = n.next;           // baştan silme
+                    head = n.next;           // removing from the front
                 } else {
-                    prev.next = n.next;      // ortadan/sondan silme
+                    prev.next = n.next;      // removing from the middle/end
                 }
                 if (n == tail) {
-                    tail = prev;             // son düğüm silindiyse tail geri çekilir
+                    tail = prev;             // if the last node was removed, move tail back
                 }
                 size--;
                 return n.task;
@@ -106,7 +106,7 @@ public class CompletedTaskList {
         return size == 0;
     }
 
-    /** Baştan sona (en yeniden en eskiye) dizi. O(n) */
+    /** Array from front to back (newest to oldest). O(n) */
     public Task[] toArray() {
         Task[] result = new Task[size];
         int i = 0;
@@ -118,7 +118,7 @@ public class CompletedTaskList {
 
     private static void requireNonNull(Task task) {
         if (task == null) {
-            throw new IllegalArgumentException("Null görev eklenemez");
+            throw new IllegalArgumentException("Cannot add a null task");
         }
     }
 }

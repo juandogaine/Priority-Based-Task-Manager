@@ -1,4 +1,4 @@
-# Derleme çıktıları
+# Build output
 out/
 out-test/
 *.class

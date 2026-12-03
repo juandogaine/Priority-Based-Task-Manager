@@ -8,10 +8,10 @@ import taskmanager.service.TaskManager;
 import taskmanager.ui.ConsoleMenu;
 
 /**
- * Giriş noktası.
+ * Entry point.
  * <pre>
- *   java -cp out taskmanager.Main          # boş başlar
- *   java -cp out taskmanager.Main --demo   # örnek görevlerle başlar
+ *   java -cp out taskmanager.Main          # starts empty
+ *   java -cp out taskmanager.Main --demo   # starts with sample tasks
  * </pre>
  */
 public class Main {
@@ -28,12 +28,12 @@ public class Main {
 
     private static void seedDemoData(TaskManager m) {
         LocalDate today = LocalDate.now();
-        m.createTask("Veri Yapıları proje raporu", "Big-O tablosunu ekle", Priority.HIGH, today.plusDays(5));
-        m.createTask("Sunucu çöktü - acil düzelt", "Production log'larını incele", Priority.CRITICAL, today.plusDays(1));
-        m.createTask("Kitap iade et", "Kütüphane", Priority.LOW, today.plusDays(10));
-        m.createTask("Algoritma ödevi", "Dijkstra implementasyonu", Priority.HIGH, today.plusDays(2));
-        m.createTask("Market alışverişi", "", Priority.MEDIUM, today.plusDays(1));
-        m.createTask("Vize çalışması", "Heap ve Hash Table konuları", Priority.CRITICAL, today.plusDays(3));
-        m.createTask("Odayı topla", "", Priority.LOW, today.plusDays(4));
+        m.createTask("Data Structures project report", "Add the Big-O table", Priority.HIGH, today.plusDays(5));
+        m.createTask("Server is down - fix ASAP", "Check the production logs", Priority.CRITICAL, today.plusDays(1));
+        m.createTask("Return library book", "Main library", Priority.LOW, today.plusDays(10));
+        m.createTask("Algorithms homework", "Implement Dijkstra", Priority.HIGH, today.plusDays(2));
+        m.createTask("Grocery shopping", "", Priority.MEDIUM, today.plusDays(1));
+        m.createTask("Study for midterm", "Heaps and hash tables", Priority.CRITICAL, today.plusDays(3));
+        m.createTask("Clean the room", "", Priority.LOW, today.plusDays(4));
     }
 }
