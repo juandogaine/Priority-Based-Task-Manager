@@ -1,29 +1,61 @@
 package taskmanager;
 
+import java.awt.GraphicsEnvironment;
 import java.time.LocalDate;
 import java.util.Scanner;
+
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
 import taskmanager.model.Priority;
 import taskmanager.service.TaskManager;
 import taskmanager.ui.ConsoleMenu;
+import taskmanager.ui.gui.MainWindow;
 
 /**
  * Entry point.
  * <pre>
- *   java -cp out taskmanager.Main          # starts empty
- *   java -cp out taskmanager.Main --demo   # starts with sample tasks
+ *   java -cp out taskmanager.Main                    # desktop GUI (Swing)
+ *   java -cp out taskmanager.Main --demo             # GUI with sample tasks
+ *   java -cp out taskmanager.Main --console [--demo] # console menu
  * </pre>
+ * If no display is available (headless environment), the console menu is used.
  */
 public class Main {
 
     public static void main(String[] args) {
-        TaskManager manager = new TaskManager();
+        boolean demo = false;
+        boolean console = false;
         for (String arg : args) {
             if (arg.equals("--demo")) {
-                seedDemoData(manager);
+                demo = true;
+            } else if (arg.equals("--console")) {
+                console = true;
             }
         }
-        new ConsoleMenu(manager, new Scanner(System.in)).run();
+
+        TaskManager manager = new TaskManager();
+        if (demo) {
+            seedDemoData(manager);
+        }
+
+        if (console || GraphicsEnvironment.isHeadless()) {
+            new ConsoleMenu(manager, new Scanner(System.in)).run();
+        } else {
+            startGui(manager);
+        }
+    }
+
+    private static void startGui(TaskManager manager) {
+        System.setProperty("apple.laf.useScreenMenuBar", "true");   // macOS: menu in the top bar
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+                // fall back to the default look and feel
+            }
+            new MainWindow(manager).setVisible(true);
+        });
     }
 
     private static void seedDemoData(TaskManager m) {

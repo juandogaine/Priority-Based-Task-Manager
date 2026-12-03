@@ -17,19 +17,39 @@ sıfırdan yazıp gerçek bir problemde birlikte kullanmak ve zaman karmaşıkl�
 Gereksinim: JDK 17+ (harici kütüphane yok).
 
 ```bash
-./build.sh run     # derle ve boş başlat
-./build.sh demo    # 7 örnek görevle başlat
-./build.sh test    # tüm unit testleri çalıştır (37 test)
-./build.sh clean   # derleme çıktılarını sil
+./build.sh run           # masaüstü arayüzü (GUI), boş başlar
+./build.sh demo          # GUI, 7 örnek görevle
+./build.sh console       # konsol menüsü
+./build.sh console-demo  # konsol menüsü, 7 örnek görevle
+./build.sh test          # tüm unit testleri çalıştır (37 test)
+./build.sh clean         # derleme çıktılarını sil
 ```
 
 Manuel:
 ```bash
 javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -cp out taskmanager.Main --demo
+java -cp out taskmanager.Main --demo             # GUI
+java -cp out taskmanager.Main --console --demo   # konsol
 ```
 
+Ekran (görüntü) yoksa program otomatik olarak konsol modunda açılır.
+
+## Masaüstü arayüzü (Swing)
+
+![Priority-Based Task Manager GUI](docs/screenshot.png)
+
+- **Üst bant:** Heap'in kökündeki, yani en yüksek öncelikli görev (`peek`, O(1)). Rengi önceliğe göre değişir; tıklanınca o görev seçilir.
+- **Active / History sekmeleri:** Aktif görevler ve tamamlanan görevlerin geçmişi (linked list, en yeniden en eskiye).
+- **Sıralama:** Priority + deadline, Deadline + priority veya ID; hepsi kendi heap sort'umuzla yapılır.
+- **Find by ID:** Hash map ile arama; tamamlanmış görev bulunursa History sekmesine geçer.
+- **Renkler:** Critical kırmızı, High turuncu, Medium sarı, Low yeşil. Gecikmiş görevler kırmızı, bugün bitecekler turuncu.
+- **Butonlar:** New Task, Edit, Details, Complete, Delete (onay ister), Complete Top Priority (`extractMax`).
+- **Form:** Başlık zorunlu, öncelik açılır listeden, tarih seçici (`yyyy-MM-dd`); geçmiş bir tarih girilirse uyarır.
+- **Kısayollar:** Çift tıklama / Enter düzenle, Delete sil, ⌘N (Ctrl+N) yeni görev, ⌘D tamamla, ⌘⇧D en öncelikliyi tamamla.
+
 ## Özellikler
+
+Aşağıdaki tablo konsol menüsünün numaralarını kullanır; GUI'deki butonlar aynı işlemleri çağırır.
 
 | # | Menü seçeneği | Kullanılan yapı | Karmaşıklık |
 |---|---|---|---|
@@ -47,13 +67,13 @@ java -cp out taskmanager.Main --demo
 
 \* Heap'te belirli bir elemanı bulmak O(n)'dir; bkz. [Tasarım kararları](#tasarım-kararları).
 
-Her işlemden sonra bir kontrol paneli çıkar: `y` (yes) menüyü tekrar açar, `n` (no) programdan çıkar.
+Konsol modunda her işlemden sonra bir kontrol paneli çıkar: `y` (yes) menüyü tekrar açar, `n` (no) programdan çıkar.
 
 ## Proje yapısı
 
 ```
 src/taskmanager/
-├── Main.java                     Giriş noktası (--demo ile örnek veri)
+├── Main.java                     Giriş noktası (--demo, --console)
 ├── model/
 │   ├── Priority.java             LOW(1) MEDIUM(2) HIGH(3) CRITICAL(4)
 │   ├── Task.java                 Görev modeli + doğrulama
@@ -66,15 +86,23 @@ src/taskmanager/
 ├── service/
 │   └── TaskManager.java          İş mantığı, yapıları senkron tutar
 └── ui/
-    └── ConsoleMenu.java          Konsol menüsü, girdi doğrulama
+    ├── ConsoleMenu.java          Konsol menüsü, girdi doğrulama
+    └── gui/                      Swing masaüstü arayüzü
+        ├── MainWindow.java       Ana pencere: bant, sekmeler, butonlar
+        ├── TaskFormDialog.java   Yeni görev / düzenleme formu
+        ├── TaskTableModel.java   Task[] → JTable köprüsü
+        ├── TaskCellRenderer.java Öncelik ve durum renkleri
+        └── PriorityColors.java   Renk paleti
 test/taskmanager/                 JUnit'siz mini test çatısı + 5 test sınıfı
+docs/screenshot.png               Arayüz ekran görüntüsü
 ```
 
 ### Mimari
 
 ```
- ConsoleMenu  ──►  TaskManager
-                     │
+ MainWindow (GUI) ─┐
+                   ├──►  TaskManager
+ ConsoleMenu ──────┘         │
        ┌─────────────┼──────────────────┐
        ▼             ▼                  ▼
   TaskHashMap   PriorityQueue     CompletedTaskList
@@ -199,8 +227,9 @@ böylece geçmiş doğal olarak **en yeniden en eskiye** sıralı olur.
 3. **Sıralama kopya üzerinde.** "Sırala" komutları kuyruğun kopyasına heap sort uygular,
    asıl kuyruk tüketilmez. Farklı `Comparator` vererek aynı heap kodu farklı ölçütlerle sıralar.
 
-4. **Katmanlı yapı.** `ConsoleMenu` sadece G/Ç yapar; tüm iş kuralları `TaskManager`'dadır.
-   Bu sayede iş mantığı arayüzden bağımsız test edilebilir ve ileride GUI/REST eklenebilir.
+4. **Katmanlı yapı.** `ConsoleMenu` ve `MainWindow` sadece G/Ç yapar; tüm iş kuralları `TaskManager`'dadır.
+   Bu sayede iş mantığı arayüzden bağımsız test edilebilir. Nitekim Swing arayüzü eklenirken
+   `model/`, `ds/` ve `service/` paketlerinde hiçbir değişiklik gerekmedi.
 
 ## Testler
 
@@ -213,9 +242,9 @@ böylece geçmiş doğal olarak **en yeniden en eskiye** sıralı olur.
 - **CompletedTaskListTest:** baş/orta/son silme, `tail` tutarlılığı
 - **TaskManagerTest:** uçtan uca senaryolar (oluştur → güncelle → sıra değişir → tamamla → geçmiş → sil)
 
-## Örnek çıktı
+## Örnek konsol çıktısı
 
-Program arayüzü İngilizcedir. `./build.sh demo` → menüde `10`:
+Program arayüzü İngilizcedir. `./build.sh console-demo` → menüde `10`:
 
 ```
 By priority + deadline — 7 tasks

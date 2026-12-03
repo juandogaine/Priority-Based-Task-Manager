@@ -17,19 +17,39 @@ from scratch, use them together on a real problem, and demonstrate their time co
 Requirement: JDK 17+ (no external libraries).
 
 ```bash
-./build.sh run     # compile and start empty
-./build.sh demo    # start with 7 sample tasks
-./build.sh test    # run all unit tests (37 tests)
-./build.sh clean   # delete build output
+./build.sh run           # desktop GUI, starts empty
+./build.sh demo          # GUI with 7 sample tasks
+./build.sh console       # console menu
+./build.sh console-demo  # console menu with 7 sample tasks
+./build.sh test          # run all unit tests (37 tests)
+./build.sh clean         # delete build output
 ```
 
 Manually:
 ```bash
 javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -cp out taskmanager.Main --demo
+java -cp out taskmanager.Main --demo             # GUI
+java -cp out taskmanager.Main --console --demo   # console
 ```
 
+If no display is available, the program automatically starts in console mode.
+
+## Desktop interface (Swing)
+
+![Priority-Based Task Manager GUI](docs/screenshot.png)
+
+- **Top banner:** the task at the root of the heap, i.e. the highest-priority task (`peek`, O(1)). Its color follows the priority; clicking it selects that task.
+- **Active / History tabs:** active tasks and the history of completed tasks (linked list, newest to oldest).
+- **Sorting:** Priority + deadline, Deadline + priority or ID; all done with our own heap sort.
+- **Find by ID:** hash map lookup; if the task is completed, the History tab is opened.
+- **Colors:** Critical red, High orange, Medium amber, Low green. Overdue tasks red, tasks due today orange.
+- **Buttons:** New Task, Edit, Details, Complete, Delete (asks for confirmation), Complete Top Priority (`extractMax`).
+- **Form:** title is required, priority from a drop-down, date picker (`yyyy-MM-dd`); warns if the date is in the past.
+- **Shortcuts:** double-click / Enter to edit, Delete to delete, ⌘N (Ctrl+N) new task, ⌘D complete, ⌘⇧D complete top priority.
+
 ## Features
+
+The table uses the console menu numbers; the GUI buttons call the same operations.
 
 | # | Menu option | Data structure used | Complexity |
 |---|---|---|---|
@@ -47,13 +67,13 @@ java -cp out taskmanager.Main --demo
 
 \* Finding a specific element in a heap is O(n); see [Design decisions](#design-decisions).
 
-After each operation a control panel asks whether to continue: `y` (yes) shows the menu again, `n` (no) exits.
+In console mode, after each operation a control panel asks whether to continue: `y` (yes) shows the menu again, `n` (no) exits.
 
 ## Project structure
 
 ```
 src/taskmanager/
-├── Main.java                     Entry point (--demo for sample data)
+├── Main.java                     Entry point (--demo, --console)
 ├── model/
 │   ├── Priority.java             LOW(1) MEDIUM(2) HIGH(3) CRITICAL(4)
 │   ├── Task.java                 Task model + validation
@@ -66,15 +86,23 @@ src/taskmanager/
 ├── service/
 │   └── TaskManager.java          Business logic, keeps the structures in sync
 └── ui/
-    └── ConsoleMenu.java          Console menu, input validation
+    ├── ConsoleMenu.java          Console menu, input validation
+    └── gui/                      Swing desktop interface
+        ├── MainWindow.java       Main window: banner, tabs, buttons
+        ├── TaskFormDialog.java   New / edit task form
+        ├── TaskTableModel.java   Task[] → JTable bridge
+        ├── TaskCellRenderer.java Priority and status colors
+        └── PriorityColors.java   Color palette
 test/taskmanager/                 JUnit-free mini test framework + 5 test classes
+docs/screenshot.png               Interface screenshot
 ```
 
 ### Architecture
 
 ```
- ConsoleMenu  ──►  TaskManager
-                     │
+ MainWindow (GUI) ─┐
+                   ├──►  TaskManager
+ ConsoleMenu ──────┘         │
        ┌─────────────┼──────────────────┐
        ▼             ▼                  ▼
   TaskHashMap   PriorityQueue     CompletedTaskList
@@ -199,8 +227,9 @@ so the history is naturally ordered **newest to oldest**.
 3. **Sorting works on a copy.** The "sort" commands apply heap sort to a copy of the queue,
    so the actual queue is not consumed. Passing a different `Comparator` lets the same heap code sort by different criteria.
 
-4. **Layered structure.** `ConsoleMenu` only does I/O; all business rules are in `TaskManager`.
-   This allows the business logic to be tested independently of the UI, and a GUI/REST layer can be added later.
+4. **Layered structure.** `ConsoleMenu` and `MainWindow` only do I/O; all business rules are in `TaskManager`.
+   This allows the business logic to be tested independently of the UI. Indeed, adding the Swing interface
+   required no changes at all in the `model/`, `ds/` and `service/` packages.
 
 ## Tests
 
@@ -213,9 +242,9 @@ so the history is naturally ordered **newest to oldest**.
 - **CompletedTaskListTest:** front/middle/end removal, `tail` consistency
 - **TaskManagerTest:** end-to-end scenarios (create → update → order changes → complete → history → delete)
 
-## Sample output
+## Sample console output
 
-`./build.sh demo` → option `10` in the menu:
+`./build.sh console-demo` → option `10` in the menu:
 
 ```
 By priority + deadline — 7 tasks
