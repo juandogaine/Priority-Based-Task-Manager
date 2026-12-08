@@ -36,7 +36,7 @@ Ekran (görüntü) yoksa program otomatik olarak konsol modunda açılır.
 
 ## Masaüstü arayüzü (Swing)
 
-![Priority-Based Task Manager GUI](docs/screenshot.png)
+![Priority-Based Task Manager GUI](docs/newscreenshot.png)
 
 - **Üst bant:** Heap'in kökündeki, yani en yüksek öncelikli görev (`peek`, O(1)). Rengi önceliğe göre değişir; tıklanınca o görev seçilir.
 - **Active / History sekmeleri:** Aktif görevler ve tamamlanan görevlerin geçmişi (linked list, en yeniden en eskiye).
