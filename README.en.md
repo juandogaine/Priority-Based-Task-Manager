@@ -21,7 +21,7 @@ Requirement: JDK 17+ (no external libraries).
 ./build.sh demo          # GUI with 7 sample tasks
 ./build.sh console       # console menu
 ./build.sh console-demo  # console menu with 7 sample tasks
-./build.sh test          # run all unit tests (37 tests)
+./build.sh test          # run all unit tests (42 tests)
 ./build.sh clean         # delete build output
 ```
 
@@ -87,13 +87,14 @@ src/taskmanager/
 │   └── TaskManager.java          Business logic, keeps the structures in sync
 └── ui/
     ├── ConsoleMenu.java          Console menu, input validation
+    ├── DateInput.java            Strict date parsing
     └── gui/                      Swing desktop interface
         ├── MainWindow.java       Main window: banner, tabs, buttons
         ├── TaskFormDialog.java   New / edit task form
         ├── TaskTableModel.java   Task[] → JTable bridge
         ├── TaskCellRenderer.java Priority and status colors
         └── PriorityColors.java   Color palette
-test/taskmanager/                 JUnit-free mini test framework + 5 test classes
+test/taskmanager/                 JUnit-free mini test framework + 7 test classes
 docs/screenshot.png               Interface screenshot
 ```
 
@@ -231,6 +232,12 @@ so the history is naturally ordered **newest to oldest**.
    This allows the business logic to be tested independently of the UI. Indeed, adding the Swing interface
    required no changes at all in the `model/`, `ds/` and `service/` packages.
 
+5. **Known limitation: exposed `Task` references.** `Task` setters are public and `TaskManager`
+   (`findTask`, `listTasks`, etc.) returns the real `Task` objects. The UI layers always go through
+   `TaskManager.updateTask`, but calling `setPriority`/`setDeadline` directly from outside does not move the
+   task in the heap, silently breaking the heap property. *Possible fix:* make the setters package-private
+   or hand out read-only copies/views.
+
 ## Tests
 
 `./build.sh test` — a mini test framework (`TestRunner`) that runs without any external library.
@@ -241,6 +248,8 @@ so the history is naturally ordered **newest to oldest**.
 - **TaskHashMapTest:** put/get/remove, collision chain, rehash with 10,000 elements, distribution quality
 - **CompletedTaskListTest:** front/middle/end removal, `tail` consistency
 - **TaskManagerTest:** end-to-end scenarios (create → update → order changes → complete → history → delete)
+- **DateInputTest:** impossible dates (`31.02.2026`, `29.02.2027`, `2026-02-31`) are rejected in both formats
+- **ConsoleMenuTest:** scripted menu input; updating a completed task asks no fields at all
 
 ## Sample console output
 

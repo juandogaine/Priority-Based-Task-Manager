@@ -87,7 +87,11 @@ class TaskFormDialog extends JDialog {
 
         LocalDate initialDate = existing == null ? LocalDate.now().plusDays(7) : existing.getDeadline();
         deadlineSpinner = new JSpinner(new SpinnerDateModel(toDate(initialDate), null, null, Calendar.DAY_OF_MONTH));
-        deadlineSpinner.setEditor(new JSpinner.DateEditor(deadlineSpinner, "yyyy-MM-dd"));
+        // The editor's SimpleDateFormat is lenient by default ("2026-02-31" would become March 3);
+        // make it strict so commitEdit() throws and the "Invalid date" message is shown instead.
+        JSpinner.DateEditor dateEditor = new JSpinner.DateEditor(deadlineSpinner, "yyyy-MM-dd");
+        dateEditor.getFormat().setLenient(false);
+        deadlineSpinner.setEditor(dateEditor);
 
         descriptionArea.setLineWrap(true);
         descriptionArea.setWrapStyleWord(true);

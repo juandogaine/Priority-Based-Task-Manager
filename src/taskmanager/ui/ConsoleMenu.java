@@ -1,7 +1,6 @@
 package taskmanager.ui;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
@@ -14,7 +13,6 @@ import taskmanager.service.TaskManager;
  * all business logic lives in {@link TaskManager}.
  */
 public class ConsoleMenu {
-    private static final DateTimeFormatter DOTTED_DATE = DateTimeFormatter.ofPattern("d.M.yyyy");
     private static final String LINE = "-".repeat(72);
 
     private final TaskManager manager;
@@ -147,6 +145,10 @@ public class ConsoleMenu {
         if (task == null) {
             throw new IllegalArgumentException("Task not found: #" + id);
         }
+        if (task.isCompleted()) {
+            // Fail before asking any questions (same message as TaskManager.updateTask)
+            throw new IllegalArgumentException("Task #" + id + " is already completed");
+        }
         System.out.println(task.toDetailString());
         System.out.println("(Leave a field empty and press Enter to keep its current value)");
         String title = emptyToNull(prompt("New title"));
@@ -256,7 +258,7 @@ public class ConsoleMenu {
                 return null;
             }
             try {
-                LocalDate date = parseDate(s.trim());
+                LocalDate date = DateInput.parse(s);
                 if (date.isBefore(LocalDate.now())) {
                     System.out.println("  Warning: the deadline is in the past.");
                 }
@@ -265,10 +267,6 @@ public class ConsoleMenu {
                 System.out.println("  Invalid date. Example: 2026-12-31 or 31.12.2026");
             }
         }
-    }
-
-    private static LocalDate parseDate(String s) {
-        return s.contains(".") ? LocalDate.parse(s, DOTTED_DATE) : LocalDate.parse(s);
     }
 
     private static String emptyToNull(String s) {

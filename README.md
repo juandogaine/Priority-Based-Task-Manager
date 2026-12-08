@@ -21,7 +21,7 @@ Gereksinim: JDK 17+ (harici kütüphane yok).
 ./build.sh demo          # GUI, 7 örnek görevle
 ./build.sh console       # konsol menüsü
 ./build.sh console-demo  # konsol menüsü, 7 örnek görevle
-./build.sh test          # tüm unit testleri çalıştır (37 test)
+./build.sh test          # tüm unit testleri çalıştır (42 test)
 ./build.sh clean         # derleme çıktılarını sil
 ```
 
@@ -87,13 +87,14 @@ src/taskmanager/
 │   └── TaskManager.java          İş mantığı, yapıları senkron tutar
 └── ui/
     ├── ConsoleMenu.java          Konsol menüsü, girdi doğrulama
+    ├── DateInput.java            Katı (STRICT) tarih ayrıştırma
     └── gui/                      Swing masaüstü arayüzü
         ├── MainWindow.java       Ana pencere: bant, sekmeler, butonlar
         ├── TaskFormDialog.java   Yeni görev / düzenleme formu
         ├── TaskTableModel.java   Task[] → JTable köprüsü
         ├── TaskCellRenderer.java Öncelik ve durum renkleri
         └── PriorityColors.java   Renk paleti
-test/taskmanager/                 JUnit'siz mini test çatısı + 5 test sınıfı
+test/taskmanager/                 JUnit'siz mini test çatısı + 7 test sınıfı
 docs/screenshot.png               Arayüz ekran görüntüsü
 ```
 
@@ -231,6 +232,12 @@ böylece geçmiş doğal olarak **en yeniden en eskiye** sıralı olur.
    Bu sayede iş mantığı arayüzden bağımsız test edilebilir. Nitekim Swing arayüzü eklenirken
    `model/`, `ds/` ve `service/` paketlerinde hiçbir değişiklik gerekmedi.
 
+5. **Bilinen sınırlama: dışarı verilen `Task` referansları.** `Task` setter'ları public ve `TaskManager`
+   (`findTask`, `listTasks` vb.) gerçek `Task` nesnelerini döndürür. Arayüz katmanı değişiklikleri her zaman
+   `TaskManager.updateTask` üzerinden yapar; ancak dışarıdan doğrudan `setPriority`/`setDeadline` çağrılırsa
+   görev heap'te yer değiştirmez ve heap özelliği sessizce bozulur. *Olası çözüm:* setter'ları paket-özel
+   yapmak ya da dışarıya salt okunur kopyalar/görünümler vermek.
+
 ## Testler
 
 `./build.sh test` — harici kütüphane olmadan çalışan mini test çatısı (`TestRunner`).
@@ -241,6 +248,8 @@ böylece geçmiş doğal olarak **en yeniden en eskiye** sıralı olur.
 - **TaskHashMapTest:** put/get/remove, çakışma zinciri, 10.000 elemanla rehash, dağılım kalitesi
 - **CompletedTaskListTest:** baş/orta/son silme, `tail` tutarlılığı
 - **TaskManagerTest:** uçtan uca senaryolar (oluştur → güncelle → sıra değişir → tamamla → geçmiş → sil)
+- **DateInputTest:** geçersiz tarihlerin (`31.02.2026`, `29.02.2027`, `2026-02-31`) iki biçimde de reddedilmesi
+- **ConsoleMenuTest:** hazır girdiyle menü; tamamlanmış görev güncellenirken hiçbir alanın sorulmaması
 
 ## Örnek konsol çıktısı
 

@@ -21,6 +21,8 @@ public final class TestRunner {
         TaskHashMapTest.run();
         CompletedTaskListTest.run();
         TaskManagerTest.run();
+        DateInputTest.run();
+        ConsoleMenuTest.run();
 
         System.out.println();
         System.out.printf("Result: %d passed, %d failed%n", passed, failed);
