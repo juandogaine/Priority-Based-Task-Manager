@@ -42,7 +42,7 @@ If no display is available, the program automatically starts in console mode.
 - **Active / History tabs:** active tasks and the history of completed tasks (linked list, newest to oldest).
 - **Sorting:** Priority + deadline, Deadline + priority or ID; all done with our own heap sort.
 - **Find by ID:** hash map lookup; if the task is completed, the History tab is opened.
-- **Colors:** Critical red, High orange, Medium amber, Low green. Overdue tasks red, tasks due today orange.
+- **Colors:** Critical red, High blue, Medium amber, Low green. Overdue tasks red, tasks due today orange.
 - **Buttons:** New Task, Edit, Details, Complete, Delete (asks for confirmation), Complete Top Priority (`extractMax`).
 - **Form:** title is required, priority from a drop-down, date picker (`yyyy-MM-dd`); warns if the date is in the past.
 - **Shortcuts:** double-click / Enter to edit, Delete to delete, ⌘N (Ctrl+N) new task, ⌘D complete, ⌘⇧D complete top priority.

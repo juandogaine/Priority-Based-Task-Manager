@@ -42,7 +42,7 @@ Ekran (görüntü) yoksa program otomatik olarak konsol modunda açılır.
 - **Active / History sekmeleri:** Aktif görevler ve tamamlanan görevlerin geçmişi (linked list, en yeniden en eskiye).
 - **Sıralama:** Priority + deadline, Deadline + priority veya ID; hepsi kendi heap sort'umuzla yapılır.
 - **Find by ID:** Hash map ile arama; tamamlanmış görev bulunursa History sekmesine geçer.
-- **Renkler:** Critical kırmızı, High turuncu, Medium sarı, Low yeşil. Gecikmiş görevler kırmızı, bugün bitecekler turuncu.
+- **Renkler:** Critical kırmızı, High mavi, Medium sarı, Low yeşil. Gecikmiş görevler kırmızı, bugün bitecekler turuncu.
 - **Butonlar:** New Task, Edit, Details, Complete, Delete (onay ister), Complete Top Priority (`extractMax`).
 - **Form:** Başlık zorunlu, öncelik açılır listeden, tarih seçici (`yyyy-MM-dd`); geçmiş bir tarih girilirse uyarır.
 - **Kısayollar:** Çift tıklama / Enter düzenle, Delete sil, ⌘N (Ctrl+N) yeni görev, ⌘D tamamla, ⌘⇧D en öncelikliyi tamamla.

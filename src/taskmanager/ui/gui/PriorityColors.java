@@ -18,7 +18,7 @@ final class PriorityColors {
     static Color of(Priority p) {
         switch (p) {
             case CRITICAL: return new Color(0xD32F2F);
-            case HIGH:     return new Color(0xF57C00);
+            case HIGH:     return new Color(0x1976D2);
             case MEDIUM:   return new Color(0xC79100);
             default:       return new Color(0x388E3C);
         }
